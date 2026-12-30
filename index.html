@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Baashaa Documentation Office</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;font:18px/1.6 system-ui,sans-serif;background:#faf7f2;color:#14100c;padding:24px;box-sizing:border-box}button{font:inherit;padding:12px 26px;border-radius:12px;border:0;background:#1f6f4a;color:#fff}</style></head>
+<body><main><h2>Baashaa Documentation Office</h2><p id="m">Opening the print page...<br>திறக்கிறது...</p><button id="b" hidden onclick="location.reload()">Try again / மீண்டும் முயற்சி</button></main>
+<script>
+const API="https://api.github.com/repos/matheenbaashaa-eng/print/contents/url.json?ref=main",
+ RAW="https://raw.githubusercontent.com/matheenbaashaa-eng/print/main/url.json?";
+const get=(u,h)=>fetch(u,{headers:h||{},cache:"no-store",signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw 0;return r.json()});
+const seen=new Set();
+async function attempt(load){
+ const u=(await load()).url;
+ if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(u)||seen.has(u))throw 0;
+ const p=await get(u+"/api/ping");if(p.app!=="print-counter"){throw 0}
+ location.replace(u+"/");
+}
+(async()=>{
+ const from=[()=>get(API,{Accept:"application/vnd.github.raw+json"}),()=>get(RAW+Date.now()),()=>get("url.json?"+Date.now())];
+ for(let round=0;round<3;round++){
+  for(const f of from){try{await attempt(f);return}catch{}}
+  await new Promise(r=>setTimeout(r,3000));
+ }
+ m.innerHTML="Printing is closed right now. Please ask at the counter.<br>இப்போது அச்சிட முடியாது. கவுண்டரில் கேட்கவும்.";b.hidden=false;
+})();
+</script></body></html>
